@@ -1,0 +1,191 @@
+/*
+  index.css — the single stylesheet for the whole frontend.
+
+  We use Tailwind CSS v4. The @import line below loads all of Tailwind.
+  The @theme block defines our "Wood Library" design tokens. Tailwind reads
+  every token and creates matching classes for us:
+    --color-royal          -> bg-royal, text-royal, border-royal ...
+    --font-display         -> font-display
+    --shadow-soft          -> shadow-soft
+    --animate-drift-slow   -> animate-drift-slow
+  One place to change a colour or shadow, and the whole app updates.
+*/
+
+@import "tailwindcss";
+
+@theme {
+  /* ---------- Typography ---------- */
+  --font-display: "Playfair Display", Georgia, "Times New Roman", serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+
+  /* ---------- Royal Purple ---------- */
+  --color-royal: #4b2e83;
+  --color-royal-deep: #2f1b54;
+  --color-royal-soft: #6b4ba3;
+  --color-royal-tint: #f3effa;
+
+  /* ---------- Mustard Gold ---------- */
+  --color-gold: #d4a017;
+  --color-gold-hover: #b8860b;
+  --color-gold-tint: #fbf3dc;
+
+  /* ---------- Forest Green ---------- */
+  --color-forest: #1e5631;
+  --color-forest-tint: #e6f2ea;
+
+  /* ---------- Warm Parchment + text ---------- */
+  --color-parchment: #faf8f3;
+  --color-ink: #1f2421;
+  --color-muted: #5b615e;
+
+  /* ---------- Shadows (soft = resting, lift = hovered) ---------- */
+  --shadow-soft: 0 1px 2px rgb(31 36 33 / 0.04), 0 14px 34px -16px rgb(47 27 84 / 0.22);
+  --shadow-lift: 0 2px 4px rgb(31 36 33 / 0.05), 0 26px 50px -20px rgb(47 27 84 / 0.34);
+  --shadow-glow-gold: 0 14px 34px -12px rgb(212 160 23 / 0.6);
+
+  /* ---------- Small continuous background motions ---------- */
+  --animate-drift-slow: drift 16s ease-in-out infinite;
+  --animate-drift-slower: drift 24s ease-in-out infinite reverse;
+
+  @keyframes drift {
+    0%,
+    100% {
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+    50% {
+      transform: translate3d(26px, -34px, 0) scale(1.08);
+    }
+  }
+}
+
+/* ---------- Base element styles ---------- */
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-parchment font-sans text-ink antialiased;
+  }
+
+  /* Text selected by the user gets a gold highlight. */
+  ::selection {
+    background: var(--color-gold);
+    color: var(--color-royal-deep);
+  }
+
+  /* A clear gold outline for keyboard users (Tab key). */
+  :focus-visible {
+    outline: 2px solid var(--color-gold);
+    outline-offset: 2px;
+  }
+}
+
+/* ---------- Reusable component classes ---------- */
+@layer components {
+  /* Page width wrapper: centred, with breathing room on small screens. */
+  .container-page {
+    @apply mx-auto w-full max-w-6xl px-5 sm:px-8;
+  }
+
+  /* Small uppercase label above headings. */
+  .eyebrow {
+    @apply inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.22em];
+  }
+
+  /* Buttons: one base shape, four colour styles. */
+  .btn {
+    @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg px-5 py-3 text-sm font-semibold transition-all duration-300 ease-out disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .btn-primary {
+    @apply bg-royal text-white shadow-soft hover:-translate-y-0.5 hover:bg-royal-deep hover:shadow-lift;
+  }
+
+  .btn-gold {
+    @apply bg-gold text-royal-deep shadow-glow-gold hover:-translate-y-0.5 hover:bg-gold-hover hover:text-white;
+  }
+
+  .btn-outline {
+    @apply border border-royal/25 bg-white/70 text-royal hover:-translate-y-0.5 hover:border-royal hover:bg-royal hover:text-white;
+  }
+
+  .btn-outline-dark {
+    @apply border border-ink/25 bg-transparent text-ink hover:-translate-y-0.5 hover:border-royal-deep hover:bg-royal-deep hover:text-white;
+  }
+
+  /* Form labels and inputs used on Login and Signup. */
+  .field-label {
+    @apply mb-2 block text-sm font-semibold text-ink;
+  }
+
+  .field-input {
+    @apply w-full rounded-xl border border-ink/10 bg-white px-4 py-3 text-[15px] text-ink placeholder:text-muted/60 transition duration-200 focus:border-royal focus:ring-4 focus:ring-royal/10 focus:outline-none;
+  }
+
+  /* Red border added on top of .field-input when a field has an error. */
+  .field-input-error {
+    @apply border-red-400 focus:border-red-500 focus:ring-red-100;
+  }
+
+  /* Decorative scrollbar hiding for the hero scroll cue is not needed;
+     the classes below build the signature patterned colour strips. */
+  .pattern-strip {
+    background-size: 44px 44px;
+    background-position: center;
+  }
+
+  /* White geometric diamond pattern on Royal Purple. */
+  .pattern-purple {
+    background-color: var(--color-royal);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 44 44'%3E%3Cpath d='M22 2 42 22 22 42 2 22Z' fill='none' stroke='%23ffffff' stroke-opacity='.3' stroke-width='1.2'/%3E%3Ccircle cx='22' cy='22' r='3.5' fill='%23ffffff' fill-opacity='.38'/%3E%3C/svg%3E");
+  }
+
+  /* Deep purple geometric pattern on Mustard Gold. */
+  .pattern-gold {
+    background-color: var(--color-gold);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 44 44'%3E%3Cpath d='M22 2 42 22 22 42 2 22Z' fill='none' stroke='%232f1b54' stroke-opacity='.3' stroke-width='1.2'/%3E%3Ccircle cx='22' cy='22' r='3.5' fill='%232f1b54' fill-opacity='.4'/%3E%3C/svg%3E");
+  }
+
+  /* White geometric pattern on Forest Green. */
+  .pattern-forest {
+    background-color: var(--color-forest);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 44 44'%3E%3Cpath d='M22 2 42 22 22 42 2 22Z' fill='none' stroke='%23ffffff' stroke-opacity='.28' stroke-width='1.2'/%3E%3Ccircle cx='22' cy='22' r='3.5' fill='%23ffffff' fill-opacity='.36'/%3E%3C/svg%3E");
+  }
+
+  /* Deep Royal Purple footer texture: soft light pools + faint diamonds. */
+  .footer-texture {
+    background-color: var(--color-royal-deep);
+    background-image:
+      radial-gradient(circle at 12% 15%, rgb(107 75 163 / 0.4), transparent 42%),
+      radial-gradient(circle at 88% 85%, rgb(75 46 131 / 0.65), transparent 48%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cpath d='M28 2 54 28 28 54 2 28Z' fill='none' stroke='%23ffffff' stroke-opacity='.05' stroke-width='1'/%3E%3C/svg%3E");
+  }
+
+  /* Frosted glass card used on the auth pages and hero accents. */
+  .glass-card {
+    background: rgb(255 255 255 / 0.08);
+    border: 1px solid rgb(255 255 255 / 0.18);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+  }
+}
+
+/*
+  Some visitors turn off motion in their computer settings ("reduce motion").
+  Framer Motion already respects that through <MotionConfig reducedMotion="user">.
+  This rule does the same for plain CSS animations.
+*/
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

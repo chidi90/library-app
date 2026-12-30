@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Browser tab icon: the official City Library logo. -->
+    <link rel="icon" type="image/png" href="/logo.png" />
+
+    <!-- Browser tab title and the short text search engines show. -->
+    <title>The City Library</title>
+    <meta
+      name="description"
+      content="The City Library: search the catalog, borrow books, and book a study visit online."
+    />
+    <meta name="theme-color" content="#4B2E83" />
+
+    <!--
+      Google Fonts:
+      - Playfair Display: the editorial serif for big headlines (with italics).
+      - Plus Jakarta Sans: the clean sans for body text and buttons.
+      preconnect lets the browser open the font server connection early.
+    -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <!-- React draws the whole app inside this empty box. -->
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
