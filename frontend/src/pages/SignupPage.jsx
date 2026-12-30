@@ -172,9 +172,11 @@ export default function SignupPage() {
               transition={{ duration: 0.25 }}
               className="overflow-hidden"
             >
+              {/* .alert-error reads its colours from the theme variables, so
+                  the banner is readable in both Wood and Emerald. */}
               <div
                 role="alert"
-                className="flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+                className="alert-error flex items-start gap-2.5 rounded-xl px-4 py-3 text-sm"
               >
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>{serverError}</span>
@@ -207,7 +209,7 @@ export default function SignupPage() {
             />
           </div>
           {errors.name && (
-            <p id="name-error" className="mt-1.5 text-xs font-medium text-red-600">
+            <p id="name-error" className="error-text mt-1.5 text-xs font-medium">
               {errors.name}
             </p>
           )}
@@ -237,7 +239,7 @@ export default function SignupPage() {
             />
           </div>
           {errors.email && (
-            <p id="email-error" className="mt-1.5 text-xs font-medium text-red-600">
+            <p id="email-error" className="error-text mt-1.5 text-xs font-medium">
               {errors.email}
             </p>
           )}
@@ -267,7 +269,7 @@ export default function SignupPage() {
             />
           </div>
           {errors.phone && (
-            <p id="phone-error" className="mt-1.5 text-xs font-medium text-red-600">
+            <p id="phone-error" className="error-text mt-1.5 text-xs font-medium">
               {errors.phone}
             </p>
           )}
@@ -309,7 +311,7 @@ export default function SignupPage() {
             </button>
           </div>
           {errors.password ? (
-            <p id="password-error" className="mt-1.5 text-xs font-medium text-red-600">
+            <p id="password-error" className="error-text mt-1.5 text-xs font-medium">
               {errors.password}
             </p>
           ) : (
@@ -343,7 +345,7 @@ export default function SignupPage() {
             />
           </div>
           {errors.confirmPassword && (
-            <p id="confirmPassword-error" className="mt-1.5 text-xs font-medium text-red-600">
+            <p id="confirmPassword-error" className="error-text mt-1.5 text-xs font-medium">
               {errors.confirmPassword}
             </p>
           )}

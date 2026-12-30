@@ -82,16 +82,12 @@ function Hero() {
         style={{ y: imageY, scale: imageScale }}
       />
 
-      {/* Dark gradient scrim: keeps the white headline easy to read. */}
-      <div
-        className="absolute inset-0 -z-10 bg-gradient-to-b from-royal-deep/85 via-royal-deep/50 to-ink/45"
-        aria-hidden="true"
-      />
+      {/* Dark gradient scrim: keeps the white headline easy to read.
+          .hero-scrim reads its colours from the theme variables, so it is
+          purple-tinted in Wood and near-black emerald in Emerald. */}
+      <div className="hero-scrim absolute inset-0 -z-10" aria-hidden="true" />
       {/* A little extra darkness on the left where the text sits. */}
-      <div
-        className="absolute inset-0 -z-10 bg-gradient-to-r from-royal-deep/75 via-transparent to-transparent"
-        aria-hidden="true"
-      />
+      <div className="hero-scrim-side absolute inset-0 -z-10" aria-hidden="true" />
 
       {/* Extra bottom padding leaves room for the overlapping Intro Card. */}
       <motion.div
@@ -160,7 +156,7 @@ function IntroCard() {
   return (
     <div id="about" className="container-page relative z-20 -mt-24 sm:-mt-28">
       <RevealOnScroll className="mx-auto max-w-3xl" y={34}>
-        <div className="relative overflow-hidden rounded-2xl border border-royal/5 bg-white px-6 py-10 text-center shadow-lift sm:px-12 sm:py-12">
+        <div className="relative overflow-hidden rounded-2xl border border-royal/15 bg-card px-6 py-10 text-center shadow-lift sm:px-12 sm:py-12">
           {/* Signature 3-colour accent bar. */}
           <div className="absolute inset-x-0 top-0 flex h-1.5" aria-hidden="true">
             <span className="h-full flex-1 bg-royal" />
@@ -279,7 +275,7 @@ function NewsAndSlots() {
           <StaggerGroup className="mt-8 space-y-8" stagger={0.14}>
             {NEWS.map((story) => (
               <StaggerItem key={story.title}>
-                <HoverCard className="group overflow-hidden rounded-2xl border border-ink/5 bg-white shadow-soft transition-shadow duration-300 hover:shadow-lift">
+                <HoverCard className="group overflow-hidden rounded-2xl border border-royal/15 bg-card shadow-soft transition-shadow duration-300 hover:shadow-lift">
                   {/* Photo with a gentle zoom on hover. */}
                   <div className="relative h-56 overflow-hidden sm:h-72">
                     <img
@@ -288,7 +284,7 @@ function NewsAndSlots() {
                       loading="lazy"
                       className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                     />
-                    <span className="absolute top-4 left-4 rounded-full bg-white/90 px-3 py-1 text-[11px] font-bold tracking-wide text-royal uppercase backdrop-blur-sm">
+                    <span className="absolute top-4 left-4 rounded-full bg-card/90 px-3 py-1 text-[11px] font-bold tracking-wide text-royal uppercase backdrop-blur-sm">
                       {story.category}
                     </span>
                   </div>
@@ -317,7 +313,7 @@ function NewsAndSlots() {
           <RevealOnScroll className="mt-8" delay={0.1}>
             <Link
               to="/resources"
-              className="inline-flex items-center gap-2 rounded-lg border border-royal/25 px-5 py-2.5 text-sm font-semibold text-royal transition-all duration-300 hover:-translate-y-0.5 hover:border-royal hover:bg-royal hover:text-white"
+              className="inline-flex items-center gap-2 rounded-lg border border-royal/25 px-5 py-2.5 text-sm font-semibold text-royal transition-all duration-300 hover:-translate-y-0.5 hover:border-royal hover:bg-royal hover:text-on-royal"
             >
               Read all library news
               <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
@@ -344,7 +340,7 @@ function NewsAndSlots() {
           <StaggerGroup className="mt-8 space-y-4" stagger={0.1}>
             {TIME_SLOTS.map((slot) => (
               <StaggerItem key={slot.time}>
-                <HoverCard className="group relative flex overflow-hidden rounded-xl border border-ink/5 bg-white shadow-soft transition-shadow duration-300 hover:shadow-lift">
+                <HoverCard className="group relative flex overflow-hidden rounded-xl border border-royal/15 bg-card shadow-soft transition-shadow duration-300 hover:shadow-lift">
                   {/* Patterned colour strip on the left. */}
                   <span
                     className={`pattern-strip w-4 shrink-0 sm:w-5 ${slot.pattern}`}
@@ -357,7 +353,7 @@ function NewsAndSlots() {
                       <p className="mt-1 text-[13px] leading-relaxed text-muted">{slot.text}</p>
                     </div>
                     {/* Solid purple time-slot badge on the right. */}
-                    <span className="shrink-0 rounded-lg bg-royal px-3 py-1.5 text-xs font-bold whitespace-nowrap text-white shadow-soft transition-colors duration-300 group-hover:bg-royal-deep">
+                    <span className="shrink-0 rounded-lg bg-royal px-3 py-1.5 text-xs font-bold whitespace-nowrap text-on-royal shadow-soft transition-colors duration-300 group-hover:bg-royal-soft">
                       {slot.time}
                     </span>
                   </div>
@@ -369,7 +365,7 @@ function NewsAndSlots() {
           <RevealOnScroll className="mt-7" delay={0.1}>
             <Link
               to="/book-visit"
-              className="inline-flex items-center gap-2 rounded-lg border border-royal/25 px-5 py-2.5 text-sm font-semibold text-royal transition-all duration-300 hover:-translate-y-0.5 hover:border-royal hover:bg-royal hover:text-white"
+              className="inline-flex items-center gap-2 rounded-lg border border-royal/25 px-5 py-2.5 text-sm font-semibold text-royal transition-all duration-300 hover:-translate-y-0.5 hover:border-royal hover:bg-royal hover:text-on-royal"
             >
               <CalendarDays className="h-4 w-4" aria-hidden="true" />
               Check availability
@@ -422,7 +418,7 @@ const PROGRAMS = [
 
 function Programs() {
   return (
-    <section id="programs" className="scroll-mt-24 border-y border-royal/5 bg-white py-20 sm:py-24">
+    <section id="programs" className="scroll-mt-24 border-y border-royal/15 bg-card py-20 sm:py-24">
       <div className="container-page">
         <RevealOnScroll className="text-center">
           <span className="eyebrow text-royal">
@@ -438,7 +434,7 @@ function Programs() {
         <StaggerGroup className="mt-10 grid gap-6 sm:grid-cols-2" stagger={0.1}>
           {PROGRAMS.map((program) => (
             <StaggerItem key={program.title}>
-              <HoverCard className="group flex h-full overflow-hidden rounded-2xl border border-ink/5 bg-parchment/60 shadow-soft transition-shadow duration-300 hover:border-gold/40 hover:shadow-lift">
+              <HoverCard className="group flex h-full overflow-hidden rounded-2xl border border-royal/15 bg-parchment/60 shadow-soft transition-shadow duration-300 hover:border-gold/40 hover:shadow-lift">
                 {/* Thumbnail photo on the left. */}
                 <div className="relative w-28 shrink-0 overflow-hidden sm:w-36 md:w-40">
                   <img
@@ -514,7 +510,7 @@ function GoldBanner() {
               <>
                 <Link
                   to="/resources"
-                  className="btn bg-royal-deep text-white shadow-soft hover:-translate-y-0.5 hover:bg-royal hover:shadow-lift"
+                  className="btn bg-royal-deep text-white shadow-soft hover:-translate-y-0.5 hover:bg-royal hover:text-on-royal hover:shadow-lift"
                 >
                   Explore the Catalog
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -528,7 +524,7 @@ function GoldBanner() {
               <>
                 <Link
                   to="/signup"
-                  className="btn bg-royal-deep text-white shadow-soft hover:-translate-y-0.5 hover:bg-royal hover:shadow-lift"
+                  className="btn bg-royal-deep text-white shadow-soft hover:-translate-y-0.5 hover:bg-royal hover:text-on-royal hover:shadow-lift"
                 >
                   Create a free account
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />

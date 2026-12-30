@@ -6,6 +6,27 @@
     <!-- Browser tab icon: the official City Library logo. -->
     <link rel="icon" type="image/png" href="/logo.png" />
 
+    <!--
+      Theme pre-load script (tiny, runs before the page paints):
+      ThemeContext stores the visitor's choice in localStorage under
+      "city-library-theme". Reading it here sets <html data-theme="...">
+      BEFORE React loads, so a visitor who saved the dark Emerald theme
+      never sees a white flash on refresh. Anything unknown falls back to "wood".
+    -->
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('city-library-theme');
+          document.documentElement.setAttribute(
+            'data-theme',
+            saved === 'emerald' ? 'emerald' : 'wood'
+          );
+        } catch (error) {
+          document.documentElement.setAttribute('data-theme', 'wood');
+        }
+      })();
+    </script>
+
     <!-- Browser tab title and the short text search engines show. -->
     <title>The City Library</title>
     <meta

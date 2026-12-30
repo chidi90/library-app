@@ -1,60 +1,277 @@
 /*
   index.css — the single stylesheet for the whole frontend.
 
-  We use Tailwind CSS v4. The @import line below loads all of Tailwind.
-  The @theme block defines our "Wood Library" design tokens. Tailwind reads
-  every token and creates matching classes for us:
-    --color-royal          -> bg-royal, text-royal, border-royal ...
-    --font-display         -> font-display
-    --shadow-soft          -> shadow-soft
-    --animate-drift-slow   -> animate-drift-slow
-  One place to change a colour or shadow, and the whole app updates.
+  THE TWO-THEME IDEA (plain English):
+  We do NOT write two stylesheets and we do NOT build two copies of each
+  page. Instead, every colour, shadow and heading font comes from a small
+  set of CSS variables (custom properties) such as --t-page, --t-card and
+  --t-text. Those variables get DIFFERENT values under two selectors:
+
+      :root, [data-theme="wood"]   -> Classic Wood Library (light)
+      [data-theme="emerald"]       -> Obsidian Emerald (dark neon glass)
+
+  ThemeContext.jsx sets data-theme on the <html> element when the visitor
+  flips the toggle. The browser instantly swaps every variable value, and
+  every element that uses var(--t-...) changes look at once.
+
+  The @theme block below then maps our friendly Tailwind colour names
+  (bg-royal, bg-card, text-ink, text-muted, border-royal, shadow-soft ...)
+  onto those runtime variables using `@theme inline`. "inline" tells
+  Tailwind to write var(--t-royal) directly into each utility class, so
+  Tailwind classes are theme-aware without any extra classes in the JSX.
 */
 
 @import "tailwindcss";
 
-@theme {
+/*
+  ============================================================
+  THEME VARIABLES — the actual colour recipes for both themes
+  ============================================================
+*/
+
+/* ---------- Theme 1: Classic Wood Library (light, default) ---------- */
+:root,
+[data-theme="wood"] {
+  color-scheme: light;
+
+  /* Surfaces + text */
+  --t-page: #faf8f3;          /* warm parchment page background */
+  --t-card: #ffffff;          /* crisp white cards, navbar, drawer */
+  --t-text: #1f2421;          /* deep charcoal body text */
+  --t-muted: #5b615e;         /* softer secondary text */
+
+  /* Royal Purple family */
+  --t-royal: #4b2e83;
+  --t-royal-deep: #2f1b54;
+  --t-royal-soft: #6b4ba3;
+  --t-royal-tint: #f3effa;
+  --t-on-royal: #ffffff;      /* text placed on top of a royal background */
+
+  /* Mustard Gold family */
+  --t-gold: #d4a017;
+  --t-gold-hover: #b8860b;
+  --t-gold-tint: #fbf3dc;
+
+  /* Forest Green family */
+  --t-forest: #1e5631;
+  --t-forest-tint: #e6f2ea;
+
+  /* Heading font: editorial serif for the classic library feel */
+  --t-font-display: "Playfair Display", Georgia, "Times New Roman", serif;
+
+  /* Shadows: soft = resting, lift = hovered, glow = gold button */
+  --t-shadow-soft: 0 1px 2px rgb(31 36 33 / 0.04), 0 14px 34px -16px rgb(47 27 84 / 0.22);
+  --t-shadow-lift: 0 2px 4px rgb(31 36 33 / 0.05), 0 26px 50px -20px rgb(47 27 84 / 0.34);
+  --t-shadow-glow: 0 14px 34px -12px rgb(212 160 23 / 0.6);
+
+  /* Buttons */
+  --t-btn-primary-bg: #4b2e83;
+  --t-btn-primary-bg-hover: #2f1b54;
+  --t-btn-primary-text: #ffffff;
+
+  --t-btn-gold-bg: #d4a017;
+  --t-btn-gold-bg-hover: #b8860b;
+  --t-btn-gold-text: #2f1b54;
+  --t-btn-gold-text-hover: #ffffff;
+
+  --t-outline-border: rgb(75 46 131 / 0.25);
+  --t-outline-bg: rgb(255 255 255 / 0.7);
+  --t-outline-text: #4b2e83;
+  --t-outline-hover-border: #4b2e83;
+  --t-outline-hover-bg: #4b2e83;
+  --t-outline-hover-text: #ffffff;
+
+  --t-outline-dark-border: rgb(31 36 33 / 0.25);
+  --t-outline-dark-text: #1f2421;
+  --t-outline-dark-hover-border: #2f1b54;
+  --t-outline-dark-hover-bg: #2f1b54;
+  --t-outline-dark-hover-text: #ffffff;
+
+  /* Form fields */
+  --t-input-bg: #ffffff;
+  --t-input-border: rgb(31 36 33 / 0.1);
+  --t-placeholder: rgb(91 97 94 / 0.6);
+  --t-focus: #4b2e83;
+  --t-focus-ring: rgb(75 46 131 / 0.12);
+
+  /* Error / warning text and banners */
+  --t-danger-text: #b91c1c;
+  --t-danger-bg: #fef2f2;
+  --t-danger-border: #fecaca;
+  --t-danger-ring: rgb(239 68 68 / 0.15);
+
+  /* Footer texture (deep purple with soft light pools) */
+  --t-footer-bg: #2f1b54;
+  --t-footer-glow-1: radial-gradient(circle at 12% 15%, rgb(107 75 163 / 0.4), transparent 42%);
+  --t-footer-glow-2: radial-gradient(circle at 88% 85%, rgb(75 46 131 / 0.65), transparent 48%);
+
+  /* Hero photo scrim: dark purple wash so white text stays readable */
+  --t-hero-scrim: linear-gradient(
+    to bottom,
+    rgb(47 27 84 / 0.85),
+    rgb(47 27 84 / 0.5) 50%,
+    rgb(31 36 33 / 0.45)
+  );
+  --t-hero-scrim-side: linear-gradient(to right, rgb(47 27 84 / 0.75), transparent);
+
+  /* Frosted glass card on the auth panel */
+  --t-glass-bg: rgb(255 255 255 / 0.08);
+  --t-glass-border: rgb(255 255 255 / 0.18);
+
+  /* Highlights */
+  --t-selection-bg: #d4a017;
+  --t-selection-text: #2f1b54;
+  --t-focus-outline: #d4a017;
+}
+
+/* ---------- Theme 2: Obsidian Emerald (dark neon glass) ---------- */
+[data-theme="emerald"] {
+  color-scheme: dark;
+
+  /* Surfaces + text */
+  --t-page: #050a06;          /* deep obsidian background */
+  --t-card: #0b140e;          /* matte dark glass cards */
+  --t-text: #f3f7f4;          /* crisp white-green text */
+  --t-muted: #8fa395;         /* muted gray-green secondary text */
+
+  /* Emerald neon family.
+     --t-royal is the neon accent; --t-royal-deep stays near-black because
+     it is used for dark bars/panels AND for dark text on bright buttons. */
+  --t-royal: #00e676;
+  --t-royal-deep: #030805;
+  --t-royal-soft: #16a34a;
+  --t-royal-tint: rgb(0 230 118 / 0.12);
+  --t-on-royal: #04140a;      /* dark text on top of the neon gradient */
+
+  /* Lime highlight (replaces Mustard Gold as the secondary accent) */
+  --t-gold: #a3e635;
+  --t-gold-hover: #bef264;
+  --t-gold-tint: rgb(163 230 53 / 0.14);
+
+  /* Forest green */
+  --t-forest: #1fa855;
+  --t-forest-tint: rgb(31 168 85 / 0.16);
+
+  /* Heading font: modern geometric sans for the tech-forward look */
+  --t-font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+
+  /* Shadows become emerald glows */
+  --t-shadow-soft: 0 0 0 1px rgb(0 230 118 / 0.1), 0 18px 44px -20px rgb(0 230 118 / 0.35);
+  --t-shadow-lift: 0 0 0 1px rgb(0 230 118 / 0.28), 0 26px 60px -18px rgb(0 230 118 / 0.5);
+  --t-shadow-glow: 0 12px 36px -10px rgb(0 230 118 / 0.65);
+
+  /* Buttons: neon emerald gradient with dark text (high contrast) */
+  --t-btn-primary-bg: linear-gradient(135deg, #00e676 0%, #16a34a 100%);
+  --t-btn-primary-bg-hover: linear-gradient(135deg, #5cffa6 0%, #16a34a 100%);
+  --t-btn-primary-text: #04140a;
+
+  --t-btn-gold-bg: #a3e635;
+  --t-btn-gold-bg-hover: #bef264;
+  --t-btn-gold-text: #04140a;
+  --t-btn-gold-text-hover: #04140a;
+
+  --t-outline-border: rgb(0 230 118 / 0.45);
+  --t-outline-bg: rgb(0 230 118 / 0.06);
+  --t-outline-text: #00e676;
+  --t-outline-hover-border: #00e676;
+  --t-outline-hover-bg: #00e676;
+  --t-outline-hover-text: #04140a;
+
+  --t-outline-dark-border: rgb(243 247 244 / 0.3);
+  --t-outline-dark-text: #f3f7f4;
+  --t-outline-dark-hover-border: #00e676;
+  --t-outline-dark-hover-bg: #00e676;
+  --t-outline-dark-hover-text: #04140a;
+
+  /* Form fields: dark glass with an emerald focus ring */
+  --t-input-bg: #070f0a;
+  --t-input-border: rgb(0 230 118 / 0.22);
+  --t-placeholder: rgb(143 163 149 / 0.7);
+  --t-focus: #00e676;
+  --t-focus-ring: rgb(0 230 118 / 0.16);
+
+  /* Error / warning: soft coral that reads well on dark glass */
+  --t-danger-text: #ff8a8a;
+  --t-danger-bg: rgb(255 107 107 / 0.1);
+  --t-danger-border: rgb(255 138 138 / 0.35);
+  --t-danger-ring: rgb(255 138 138 / 0.18);
+
+  /* Footer: obsidian with emerald light pools */
+  --t-footer-bg: #030805;
+  --t-footer-glow-1: radial-gradient(circle at 12% 15%, rgb(0 230 118 / 0.22), transparent 42%);
+  --t-footer-glow-2: radial-gradient(circle at 88% 85%, rgb(22 163 74 / 0.3), transparent 48%);
+
+  /* Hero photo scrim: near-black wash with a faint emerald hint */
+  --t-hero-scrim: linear-gradient(
+    to bottom,
+    rgb(3 8 5 / 0.88),
+    rgb(3 8 5 / 0.55) 50%,
+    rgb(3 8 5 / 0.72)
+  );
+  --t-hero-scrim-side: linear-gradient(to right, rgb(3 8 5 / 0.85), transparent);
+
+  /* Frosted glass card: dark glass with a glowing emerald hairline */
+  --t-glass-bg: rgb(11 20 14 / 0.55);
+  --t-glass-border: rgb(0 230 118 / 0.25);
+
+  /* Highlights */
+  --t-selection-bg: #00e676;
+  --t-selection-text: #04140a;
+  --t-focus-outline: #00e676;
+}
+
+/*
+  ============================================================
+  @theme — bridge from CSS variables to Tailwind classes
+  ============================================================
+  `inline` makes Tailwind paste the var(--t-...) reference directly into
+  each generated utility. Example: `bg-card` becomes
+      background-color: var(--t-card);
+  so the same class shows a white card in Wood and a dark glass card in
+  Emerald. No duplicate pages, no theme classes in JSX.
+*/
+@theme inline {
   /* ---------- Typography ---------- */
-  --font-display: "Playfair Display", Georgia, "Times New Roman", serif;
+  --font-display: var(--t-font-display);
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
 
-  /* ---------- Royal Purple ---------- */
-  --color-royal: #4b2e83;
-  --color-royal-deep: #2f1b54;
-  --color-royal-soft: #6b4ba3;
-  --color-royal-tint: #f3effa;
+  /* ---------- Brand + semantic colours ---------- */
+  --color-royal: var(--t-royal);
+  --color-royal-deep: var(--t-royal-deep);
+  --color-royal-soft: var(--t-royal-soft);
+  --color-royal-tint: var(--t-royal-tint);
+  --color-on-royal: var(--t-on-royal);
 
-  /* ---------- Mustard Gold ---------- */
-  --color-gold: #d4a017;
-  --color-gold-hover: #b8860b;
-  --color-gold-tint: #fbf3dc;
+  --color-gold: var(--t-gold);
+  --color-gold-hover: var(--t-gold-hover);
+  --color-gold-tint: var(--t-gold-tint);
 
-  /* ---------- Forest Green ---------- */
-  --color-forest: #1e5631;
-  --color-forest-tint: #e6f2ea;
+  --color-forest: var(--t-forest);
+  --color-forest-tint: var(--t-forest-tint);
 
-  /* ---------- Warm Parchment + text ---------- */
-  --color-parchment: #faf8f3;
-  --color-ink: #1f2421;
-  --color-muted: #5b615e;
+  /* Surfaces and text. `parchment` = page background, `card` = card background. */
+  --color-parchment: var(--t-page);
+  --color-card: var(--t-card);
+  --color-ink: var(--t-text);
+  --color-muted: var(--t-muted);
 
-  /* ---------- Shadows (soft = resting, lift = hovered) ---------- */
-  --shadow-soft: 0 1px 2px rgb(31 36 33 / 0.04), 0 14px 34px -16px rgb(47 27 84 / 0.22);
-  --shadow-lift: 0 2px 4px rgb(31 36 33 / 0.05), 0 26px 50px -20px rgb(47 27 84 / 0.34);
-  --shadow-glow-gold: 0 14px 34px -12px rgb(212 160 23 / 0.6);
+  /* ---------- Shadows ---------- */
+  --shadow-soft: var(--t-shadow-soft);
+  --shadow-lift: var(--t-shadow-lift);
+  --shadow-glow-gold: var(--t-shadow-glow);
 
   /* ---------- Small continuous background motions ---------- */
   --animate-drift-slow: drift 16s ease-in-out infinite;
   --animate-drift-slower: drift 24s ease-in-out infinite reverse;
+}
 
-  @keyframes drift {
-    0%,
-    100% {
-      transform: translate3d(0, 0, 0) scale(1);
-    }
-    50% {
-      transform: translate3d(26px, -34px, 0) scale(1.08);
-    }
+@keyframes drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(26px, -34px, 0) scale(1.08);
   }
 }
 
@@ -65,18 +282,42 @@
   }
 
   body {
-    @apply bg-parchment font-sans text-ink antialiased;
+    @apply font-sans antialiased;
+    background-color: var(--t-page);
+    color: var(--t-text);
   }
 
-  /* Text selected by the user gets a gold highlight. */
+  /*
+    Smooth colour crossfade when the theme flips.
+    These elements all read theme variables, so giving them a short
+    background / text / border transition makes the switch feel silky
+    instead of a hard flash. Tailwind utility classes (like
+    `transition-colors duration-300`) still win where they are used.
+  */
+  body,
+  header,
+  footer,
+  main,
+  section,
+  aside,
+  article,
+  nav,
+  div {
+    transition:
+      background-color 0.3s ease,
+      color 0.3s ease,
+      border-color 0.3s ease;
+  }
+
+  /* Text selected by the user gets a theme highlight. */
   ::selection {
-    background: var(--color-gold);
-    color: var(--color-royal-deep);
+    background: var(--t-selection-bg);
+    color: var(--t-selection-text);
   }
 
-  /* A clear gold outline for keyboard users (Tab key). */
+  /* A clear outline for keyboard users (Tab key). */
   :focus-visible {
-    outline: 2px solid var(--color-gold);
+    outline: 2px solid var(--t-focus-outline);
     outline-offset: 2px;
   }
 }
@@ -93,79 +334,160 @@
     @apply inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.22em];
   }
 
-  /* Buttons: one base shape, four colour styles. */
+  /* Buttons: one base shape, four colour styles driven by theme variables. */
   .btn {
     @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg px-5 py-3 text-sm font-semibold transition-all duration-300 ease-out disabled:cursor-not-allowed disabled:opacity-60;
   }
 
+  /* Primary button: purple in Wood, neon emerald gradient with dark text in Emerald. */
   .btn-primary {
-    @apply bg-royal text-white shadow-soft hover:-translate-y-0.5 hover:bg-royal-deep hover:shadow-lift;
+    @apply hover:-translate-y-0.5;
+    background: var(--t-btn-primary-bg);
+    color: var(--t-btn-primary-text);
+    box-shadow: var(--t-shadow-soft);
   }
 
+  .btn-primary:hover:not(:disabled) {
+    background: var(--t-btn-primary-bg-hover);
+    box-shadow: var(--t-shadow-lift);
+  }
+
+  /* Gold button: mustard gold in Wood, bright lime in Emerald. */
   .btn-gold {
-    @apply bg-gold text-royal-deep shadow-glow-gold hover:-translate-y-0.5 hover:bg-gold-hover hover:text-white;
+    @apply hover:-translate-y-0.5;
+    background: var(--t-btn-gold-bg);
+    color: var(--t-btn-gold-text);
+    box-shadow: var(--t-shadow-glow);
   }
 
+  .btn-gold:hover:not(:disabled) {
+    background: var(--t-btn-gold-bg-hover);
+    color: var(--t-btn-gold-text-hover);
+  }
+
+  /* Outline button on light areas: purple outline in Wood, emerald outline in Emerald. */
   .btn-outline {
-    @apply border border-royal/25 bg-white/70 text-royal hover:-translate-y-0.5 hover:border-royal hover:bg-royal hover:text-white;
+    @apply border hover:-translate-y-0.5;
+    border-color: var(--t-outline-border);
+    background: var(--t-outline-bg);
+    color: var(--t-outline-text);
   }
 
+  .btn-outline:hover:not(:disabled) {
+    border-color: var(--t-outline-hover-border);
+    background: var(--t-outline-hover-bg);
+    color: var(--t-outline-hover-text);
+  }
+
+  /* Outline button with stronger contrast, used on the drawer and gold banner. */
   .btn-outline-dark {
-    @apply border border-ink/25 bg-transparent text-ink hover:-translate-y-0.5 hover:border-royal-deep hover:bg-royal-deep hover:text-white;
+    @apply border hover:-translate-y-0.5;
+    border-color: var(--t-outline-dark-border);
+    background: transparent;
+    color: var(--t-outline-dark-text);
+  }
+
+  .btn-outline-dark:hover:not(:disabled) {
+    border-color: var(--t-outline-dark-hover-border);
+    background: var(--t-outline-dark-hover-bg);
+    color: var(--t-outline-dark-hover-text);
   }
 
   /* Form labels and inputs used on Login and Signup. */
   .field-label {
-    @apply mb-2 block text-sm font-semibold text-ink;
+    @apply mb-2 block text-sm font-semibold;
+    color: var(--t-text);
   }
 
   .field-input {
-    @apply w-full rounded-xl border border-ink/10 bg-white px-4 py-3 text-[15px] text-ink placeholder:text-muted/60 transition duration-200 focus:border-royal focus:ring-4 focus:ring-royal/10 focus:outline-none;
+    @apply w-full rounded-xl px-4 py-3 text-[15px] transition duration-200 focus:outline-none;
+    background-color: var(--t-input-bg);
+    border: 1px solid var(--t-input-border);
+    color: var(--t-text);
   }
 
-  /* Red border added on top of .field-input when a field has an error. */
+  .field-input::placeholder {
+    color: var(--t-placeholder);
+  }
+
+  .field-input:focus {
+    border-color: var(--t-focus);
+    box-shadow: 0 0 0 4px var(--t-focus-ring);
+  }
+
+  /* Error border added on top of .field-input when a field has a problem. */
   .field-input-error {
-    @apply border-red-400 focus:border-red-500 focus:ring-red-100;
+    border-color: var(--t-danger-text);
   }
 
-  /* Decorative scrollbar hiding for the hero scroll cue is not needed;
-     the classes below build the signature patterned colour strips. */
+  .field-input-error:focus {
+    border-color: var(--t-danger-text);
+    box-shadow: 0 0 0 4px var(--t-danger-ring);
+  }
+
+  /* Small error message under a form field. */
+  .error-text {
+    color: var(--t-danger-text);
+  }
+
+  /* Error banner at the top of a form (for backend messages). */
+  .alert-error {
+    background-color: var(--t-danger-bg);
+    border: 1px solid var(--t-danger-border);
+    color: var(--t-danger-text);
+  }
+
+  /* Hero photo overlays. Defined here so the gradient colours can follow the theme. */
+  .hero-scrim {
+    background-image: var(--t-hero-scrim);
+  }
+
+  .hero-scrim-side {
+    background-image: var(--t-hero-scrim-side);
+  }
+
+  /* Signature patterned colour strips. */
   .pattern-strip {
     background-size: 44px 44px;
     background-position: center;
   }
 
-  /* White geometric diamond pattern on Royal Purple. */
+  /* White geometric diamond pattern on the royal accent colour. */
   .pattern-purple {
-    background-color: var(--color-royal);
+    background-color: var(--t-royal);
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 44 44'%3E%3Cpath d='M22 2 42 22 22 42 2 22Z' fill='none' stroke='%23ffffff' stroke-opacity='.3' stroke-width='1.2'/%3E%3Ccircle cx='22' cy='22' r='3.5' fill='%23ffffff' fill-opacity='.38'/%3E%3C/svg%3E");
   }
 
-  /* Deep purple geometric pattern on Mustard Gold. */
+  /* Deep purple geometric pattern on the gold accent. */
   .pattern-gold {
-    background-color: var(--color-gold);
+    background-color: var(--t-gold);
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 44 44'%3E%3Cpath d='M22 2 42 22 22 42 2 22Z' fill='none' stroke='%232f1b54' stroke-opacity='.3' stroke-width='1.2'/%3E%3Ccircle cx='22' cy='22' r='3.5' fill='%232f1b54' fill-opacity='.4'/%3E%3C/svg%3E");
   }
 
-  /* White geometric pattern on Forest Green. */
+  /* In Emerald, the gold strip is lime, so its pattern uses dark green instead of purple. */
+  [data-theme="emerald"] .pattern-gold {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 44 44'%3E%3Cpath d='M22 2 42 22 22 42 2 22Z' fill='none' stroke='%2304140a' stroke-opacity='.35' stroke-width='1.2'/%3E%3Ccircle cx='22' cy='22' r='3.5' fill='%2304140a' fill-opacity='.45'/%3E%3C/svg%3E");
+  }
+
+  /* White geometric pattern on forest green. */
   .pattern-forest {
-    background-color: var(--color-forest);
+    background-color: var(--t-forest);
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 44 44'%3E%3Cpath d='M22 2 42 22 22 42 2 22Z' fill='none' stroke='%23ffffff' stroke-opacity='.28' stroke-width='1.2'/%3E%3Ccircle cx='22' cy='22' r='3.5' fill='%23ffffff' fill-opacity='.36'/%3E%3C/svg%3E");
   }
 
-  /* Deep Royal Purple footer texture: soft light pools + faint diamonds. */
+  /* Footer texture: soft light pools + faint diamonds, coloured by theme variables. */
   .footer-texture {
-    background-color: var(--color-royal-deep);
+    background-color: var(--t-footer-bg);
     background-image:
-      radial-gradient(circle at 12% 15%, rgb(107 75 163 / 0.4), transparent 42%),
-      radial-gradient(circle at 88% 85%, rgb(75 46 131 / 0.65), transparent 48%),
+      var(--t-footer-glow-1),
+      var(--t-footer-glow-2),
       url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cpath d='M28 2 54 28 28 54 2 28Z' fill='none' stroke='%23ffffff' stroke-opacity='.05' stroke-width='1'/%3E%3C/svg%3E");
   }
 
   /* Frosted glass card used on the auth pages and hero accents. */
   .glass-card {
-    background: rgb(255 255 255 / 0.08);
-    border: 1px solid rgb(255 255 255 / 0.18);
+    background: var(--t-glass-bg);
+    border: 1px solid var(--t-glass-border);
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
   }

@@ -2,6 +2,8 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { MotionConfig } from 'framer-motion';
 
 import { AuthProvider } from './context/AuthContext';
+import { ThemeProvider } from './context/ThemeContext';
+import AmbientGlowBackground from './components/AmbientGlowBackground';
 import MainLayout from './layouts/MainLayout';
 import ProtectedRoute from './components/ProtectedRoute';
 import AdminRoute from './components/AdminRoute';
@@ -19,16 +21,23 @@ import NotFoundPage from './pages/NotFoundPage';
 /*
   App.jsx — the map of the whole frontend.
 
-  Three providers wrap everything:
+  Four providers wrap everything:
   1. <MotionConfig reducedMotion="user">
      Framer Motion reads the visitor's system setting. If they asked their
      computer for less motion, transform animations are turned off for them.
-  2. <BrowserRouter>
+  2. <ThemeProvider>
+     Shares the current UI theme (Wood Library or Obsidian Emerald) with
+     every page and the Navbar toggle. It sets data-theme on <html>.
+  3. <BrowserRouter>
      Lets React Router read the URL and decide which page to show.
-  3. <AuthProvider>
+  4. <AuthProvider>
      Shares the logged-in user with every page and guard.
      It sits inside BrowserRouter because some of its behaviour is easier
      to reason about when the router is already present.
+
+  <AmbientGlowBackground /> sits inside ThemeProvider because it needs to
+  know the theme. It paints drifting emerald light pools in Emerald mode
+  and stays invisible in Wood mode.
 
   Route groups:
   - Standalone pages (/login, /signup): no navbar or footer, just the
@@ -43,9 +52,13 @@ import NotFoundPage from './pages/NotFoundPage';
 export default function App() {
   return (
     <MotionConfig reducedMotion="user">
-      <BrowserRouter>
-        <AuthProvider>
-          <Routes>
+      <ThemeProvider>
+        <BrowserRouter>
+          <AuthProvider>
+            {/* Soft emerald ambience behind every route (Emerald theme only). */}
+            <AmbientGlowBackground />
+
+            <Routes>
             {/* ---------- Auth pages (standalone split-screen) ---------- */}
             <Route path="/login" element={<LoginPage />} />
             <Route path="/signup" element={<SignupPage />} />
@@ -70,9 +83,10 @@ export default function App() {
               {/* Anything else -> friendly not-found page */}
               <Route path="*" element={<NotFoundPage />} />
             </Route>
-          </Routes>
-        </AuthProvider>
-      </BrowserRouter>
+            </Routes>
+          </AuthProvider>
+        </BrowserRouter>
+      </ThemeProvider>
     </MotionConfig>
   );
 }

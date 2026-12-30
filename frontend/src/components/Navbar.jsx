@@ -13,9 +13,11 @@ import {
   X,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../context/ThemeContext';
+import ThemeToggle from './ThemeToggle';
 
 /*
-  Navbar.jsx — the two-tier "Wood Library" header.
+  Navbar.jsx — the two-tier header, shared by both themes.
 
   Tier 1 (top utility bar): slim Royal Purple strip with the library hours
   and quick links (Book a Visit, My Loans, Login / Account).
@@ -52,12 +54,22 @@ const desktopLinkClass = ({ isActive }) =>
   The width and height attributes below tell the browser the real image size
   before it loads. That stops the header from jumping when the image appears.
   The whole logo is wrapped in a <Link>, so clicking it goes back to "/".
+
+  In the Obsidian Emerald theme the header bar is dark, but the logo has
+  dark navy lettering. So in Emerald only, we put the logo inside a clean
+  white rounded badge. That keeps the lettering razor-sharp. In Wood the
+  header is already white, so no badge is needed.
 */
 function Logo() {
+  const { isEmerald } = useTheme();
+
   return (
     <Link
       to="/"
-      className="group inline-flex shrink-0 items-center"
+      className={[
+        'group inline-flex shrink-0 items-center transition-all duration-300',
+        isEmerald ? 'rounded-xl bg-white px-2.5 py-1.5 shadow-soft' : '',
+      ].join(' ')}
       aria-label="The City Library — home"
     >
       <img
@@ -65,7 +77,7 @@ function Logo() {
         alt="The City Library"
         width="1536"
         height="1024"
-        className="h-11 w-auto transition-transform duration-300 group-hover:scale-[1.03] sm:h-12"
+        className="h-9 w-auto transition-transform duration-300 group-hover:scale-[1.03] sm:h-10"
       />
     </Link>
   );
@@ -118,7 +130,7 @@ export default function Navbar() {
   return (
     <header>
       {/* ============ TIER 1: slim Royal Purple utility bar ============ */}
-      <div className="bg-royal-deep text-white">
+      <div className="border-b border-royal/20 bg-royal-deep text-white">
         <div className="container-page flex h-9 items-center justify-between gap-4 text-[12px]">
           {/* Library hours (hidden on very small screens to save space). */}
           <p className="hidden items-center gap-2 text-white/80 sm:flex">
@@ -190,8 +202,8 @@ export default function Navbar() {
         className={[
           'sticky top-0 z-40 border-b transition-all duration-300',
           scrolled
-            ? 'border-royal/10 bg-white/80 shadow-soft backdrop-blur-md'
-            : 'border-transparent bg-white',
+            ? 'border-royal/15 bg-card/80 shadow-soft backdrop-blur-md'
+            : 'border-transparent bg-card',
         ].join(' ')}
       >
         <div className="container-page flex h-[72px] items-center justify-between gap-4">
@@ -215,7 +227,7 @@ export default function Navbar() {
           <div className="flex items-center gap-2.5">
             <Link
               to="/resources"
-              className="hidden items-center gap-2 rounded-lg border border-gold/70 px-4 py-2 text-sm font-semibold text-royal transition-all duration-300 hover:-translate-y-0.5 hover:border-royal hover:bg-royal hover:text-white sm:inline-flex"
+              className="hidden items-center gap-2 rounded-lg border border-gold/70 px-4 py-2 text-sm font-semibold text-royal transition-all duration-300 hover:-translate-y-0.5 hover:border-royal hover:bg-royal hover:text-on-royal sm:inline-flex"
             >
               <Search className="h-4 w-4" aria-hidden="true" />
               Search Catalog
@@ -230,13 +242,16 @@ export default function Navbar() {
             {isAdmin && (
               <Link
                 to="/admin"
-                className="hidden items-center gap-1.5 rounded-lg bg-gold-tint px-3 py-2 text-sm font-semibold text-royal-deep lg:inline-flex"
+                className="hidden items-center gap-1.5 rounded-lg bg-gold-tint px-3 py-2 text-sm font-semibold text-royal lg:inline-flex"
                 title="Admin dashboard"
               >
                 <ShieldCheck className="h-4 w-4" aria-hidden="true" />
                 Admin
               </Link>
             )}
+
+            {/* Theme switch: visible on every screen size (desktop and mobile). */}
+            <ThemeToggle />
 
             <button
               type="button"
@@ -271,7 +286,7 @@ export default function Navbar() {
             {/* The sliding white panel. */}
             <motion.aside
               key="drawer-panel"
-              className="fixed top-0 right-0 z-50 flex h-full w-[84%] max-w-sm flex-col bg-white p-6 shadow-lift lg:hidden"
+              className="fixed top-0 right-0 z-50 flex h-full w-[84%] max-w-sm flex-col bg-card p-6 shadow-lift lg:hidden"
               initial={{ x: '100%' }}
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
@@ -326,8 +341,8 @@ export default function Navbar() {
                       [
                         'flex items-center justify-between rounded-xl px-4 py-3 font-display text-xl transition-colors',
                         isActive
-                          ? 'bg-gold-tint text-royal-deep'
-                          : 'text-ink hover:bg-gold-tint hover:text-royal-deep',
+                          ? 'bg-gold-tint text-royal'
+                          : 'text-ink hover:bg-gold-tint hover:text-royal',
                       ].join(' ')
                     }
                   >

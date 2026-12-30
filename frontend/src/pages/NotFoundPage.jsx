@@ -20,7 +20,7 @@ export default function NotFoundPage() {
           404
         </p>
 
-        <h1 className="font-display text-3xl font-bold text-royal-deep sm:text-4xl">
+        <h1 className="font-display text-3xl font-bold text-ink sm:text-4xl">
           This shelf is <em className="italic text-gold-hover">empty</em>
         </h1>
         <p className="mx-auto mt-4 max-w-md text-[15px] leading-relaxed text-muted">

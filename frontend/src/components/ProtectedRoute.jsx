@@ -9,8 +9,8 @@ import { useAuth } from '../context/AuthContext';
 */
 export function AuthLoadingScreen() {
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center gap-5 bg-parchment px-6 text-center">
-      <div className="relative flex h-16 w-16 items-center justify-center rounded-2xl bg-royal text-gold shadow-lift">
+    <div className="flex min-h-screen flex-col items-center justify-center gap-5 px-6 text-center">
+      <div className="relative flex h-16 w-16 items-center justify-center rounded-2xl bg-royal text-on-royal shadow-lift">
         <ShieldCheck className="h-7 w-7" aria-hidden="true" />
         {/* A soft pulsing ring behind the icon = "checking, please wait". */}
         <motion.span
@@ -21,7 +21,7 @@ export function AuthLoadingScreen() {
         />
       </div>
       <div>
-        <p className="font-display text-xl font-semibold text-royal-deep">
+        <p className="font-display text-xl font-semibold text-ink">
           Checking your library card…
         </p>
         <p className="mt-1 text-sm text-muted">One moment while we open the doors.</p>

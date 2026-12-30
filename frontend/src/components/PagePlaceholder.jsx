@@ -22,7 +22,9 @@ import { RevealOnScroll, StaggerGroup, StaggerItem } from './MotionPrimitives';
 // Colour choices per accent name. Keeping them in one object avoids messy ifs.
 const ACCENTS = {
   purple: {
-    badge: 'bg-royal text-gold',
+    // text-on-royal is white in Wood and dark green in Emerald, so the
+    // icon always has strong contrast on the royal background.
+    badge: 'bg-royal text-on-royal',
     chip: 'bg-royal-tint text-royal',
     dot: 'bg-royal',
     button: 'btn-primary',
@@ -56,7 +58,7 @@ export default function PagePlaceholder({
     <section className="container-page py-14 sm:py-20">
       <div className="mx-auto max-w-3xl">
         <RevealOnScroll>
-          <div className="relative overflow-hidden rounded-3xl border border-royal/10 bg-white p-8 shadow-soft sm:p-12">
+          <div className="relative overflow-hidden rounded-3xl border border-royal/15 bg-card p-8 shadow-soft sm:p-12">
             {/* The signature 3-colour accent bar: Purple | Gold | Forest. */}
             <div className="absolute inset-x-0 top-0 flex h-1.5" aria-hidden="true">
               <span className="h-full flex-1 bg-royal" />
@@ -76,7 +78,7 @@ export default function PagePlaceholder({
                   <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
                   {eyebrow}
                 </span>
-                <h1 className="mt-3 font-display text-3xl font-extrabold leading-tight text-royal-deep sm:text-4xl">
+                <h1 className="mt-3 font-display text-3xl font-extrabold leading-tight text-ink sm:text-4xl">
                   {title}
                 </h1>
               </div>

@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { BookOpen } from 'lucide-react';
+import { useTheme } from '../context/ThemeContext';
 
 /*
   AuthShell.jsx — the shared split-screen frame for Login and Signup.
@@ -53,8 +54,13 @@ function AmbientOrbs() {
 }
 
 export default function AuthShell({ eyebrow, title, subtitle, children, footer }) {
+  // We ask the theme context which look is active. The page background comes
+  // from the body (transparent here) so the emerald glow can show through in
+  // Emerald mode. Only the mobile logo needs a conditional white badge.
+  const { isEmerald } = useTheme();
+
   return (
-    <div className="flex min-h-screen bg-parchment">
+    <div className="flex min-h-screen">
       {/* ============ LEFT: deep purple editorial panel ============ */}
       <aside className="relative hidden w-[46%] flex-col justify-between overflow-hidden bg-royal-deep p-12 text-white lg:flex xl:p-16">
         <AmbientOrbs />
@@ -133,12 +139,16 @@ export default function AuthShell({ eyebrow, title, subtitle, children, footer }
         <div className="relative w-full max-w-md">
           {/*
             Top of the form on small screens, where the purple panel is hidden.
-            The page background here is light parchment, so the logo can sit
-            directly on it without a badge. It is still a link back to "/".
+            In Wood mode the page is light parchment, so the logo sits directly
+            on it. In Emerald mode the page is dark, so we add the same white
+            rounded badge used on dark surfaces elsewhere. Still a link to "/".
           */}
           <Link
             to="/"
-            className="mb-6 inline-flex items-center lg:hidden"
+            className={[
+              'mb-6 inline-flex items-center transition-all duration-300 lg:hidden',
+              isEmerald ? 'rounded-xl bg-white px-3 py-2 shadow-soft' : '',
+            ].join(' ')}
             aria-label="The City Library — home"
           >
             <img
@@ -151,7 +161,7 @@ export default function AuthShell({ eyebrow, title, subtitle, children, footer }
           </Link>
 
           <motion.div
-            className="relative overflow-hidden rounded-3xl border border-royal/10 bg-white p-7 shadow-lift sm:p-10"
+            className="relative overflow-hidden rounded-3xl border border-royal/15 bg-card p-7 shadow-lift sm:p-10"
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
@@ -164,7 +174,7 @@ export default function AuthShell({ eyebrow, title, subtitle, children, footer }
             </div>
 
             <span className="eyebrow text-gold-hover">{eyebrow}</span>
-            <h1 className="mt-3 font-display text-3xl font-extrabold leading-tight text-royal-deep sm:text-4xl">
+            <h1 className="mt-3 font-display text-3xl font-extrabold leading-tight text-ink sm:text-4xl">
               {title}
             </h1>
             <p className="mt-3 text-sm leading-relaxed text-muted">{subtitle}</p>
