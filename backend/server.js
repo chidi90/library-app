@@ -13,6 +13,8 @@ const authRoutes = require('./src/routes/authRoutes');
 const userRoutes = require('./src/routes/userRoutes');
 const resourceRoutes = require('./src/routes/resourceRoutes');
 const loanRoutes = require('./src/routes/loanRoutes');
+const visitRoutes = require('./src/routes/visitRoutes');
+const adminRoutes = require('./src/routes/adminRoutes');
 
 const app = express();
 // Use the PORT from .env. If it is missing, 0, or not a number, use 5000.
@@ -38,6 +40,10 @@ app.use('/api/users', userRoutes);
 app.use('/api/resources', resourceRoutes);
 // Loan routes: borrow requests, status changes, and loan lists.
 app.use('/api/loans', loanRoutes);
+// Visit routes: slot availability, visit bookings, and visit lists.
+app.use('/api/visits', visitRoutes);
+// Admin routes: dashboard statistics (admin only inside).
+app.use('/api/admin', adminRoutes);
 
 // --- 404 and error handling (must be last) ---
 app.use(notFound);
