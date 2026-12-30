@@ -12,6 +12,7 @@ import HomePage from './pages/HomePage';
 import LoginPage from './pages/LoginPage';
 import SignupPage from './pages/SignupPage';
 import ResourcesPage from './pages/ResourcesPage';
+import ResourceDetailPage from './pages/ResourceDetailPage';
 import MyLoansPage from './pages/MyLoansPage';
 import BookVisitPage from './pages/BookVisitPage';
 import ProfilePage from './pages/ProfilePage';
@@ -67,6 +68,7 @@ export default function App() {
             <Route element={<MainLayout />}>
               <Route index element={<HomePage />} />
               <Route path="resources" element={<ResourcesPage />} />
+              <Route path="resources/:id" element={<ResourceDetailPage />} />
 
               {/* Logged-in members and admins */}
               <Route element={<ProtectedRoute />}>

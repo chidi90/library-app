@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import {
@@ -16,7 +16,10 @@ import {
   StaggerGroup,
   StaggerItem,
 } from '../components/MotionPrimitives';
+import ResourceCard from '../components/ResourceCard';
+import ResourceCardSkeleton from '../components/ResourceCardSkeleton';
 import { useAuth } from '../context/AuthContext';
+import api, { getErrorMessage } from '../services/api';
 
 /*
   HomePage.jsx — the animated "Wood Library" landing page.
@@ -27,9 +30,11 @@ import { useAuth } from '../context/AuthContext';
     3. NewsAndSlots      Library News (left) + patterned Time Slot cards (right)
     4. Programs          the 2x2 "Our Programs" grid
     5. GoldBanner        Mustard Gold "Stay in the Loop" call to action
+    (FeaturedBooks sits between NewsAndSlots and Programs and shows real
+    published books from GET /api/resources.)
 
-  Content on this page is static marketing copy. Real library data (books,
-  visits) arrives on the Catalogue and Visit pages in later modules.
+  Sections 1 and 3–5 use static marketing copy. The Featured Books section
+  shows REAL published books from the backend (GET /api/resources).
 */
 
 /* ============================================================
@@ -381,6 +386,131 @@ function NewsAndSlots() {
 }
 
 /* ============================================================
+   3b. FEATURED BOOKS (real data from GET /api/resources)
+   A small preview of the catalog: up to 4 published books. Each card is
+   the SAME ResourceCard used on the Catalog page, and links to
+   /resources/:id. If the database is empty we show a friendly fallback;
+   if the request fails we show the error message with a link to the catalog.
+   ============================================================ */
+
+// How many books to preview on the home page.
+const FEATURED_LIMIT = 4;
+
+function FeaturedBooks() {
+  const [books, setBooks] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  /*
+    Fetch the catalog once when the section appears.
+    WHY AbortController here too: if the visitor clicks a link and leaves
+    the home page before the answer arrives, we cancel the request so we
+    never update a page that is already gone.
+  */
+  useEffect(() => {
+    const controller = new AbortController();
+
+    const loadFeatured = async () => {
+      try {
+        const response = await api.get('/resources', { signal: controller.signal });
+        const list = Array.isArray(response.data?.data) ? response.data.data : [];
+        // The backend returns newest first; we only need the first four.
+        setBooks(list.slice(0, FEATURED_LIMIT));
+        setLoading(false);
+      } catch (err) {
+        if (controller.signal.aborted) return;
+        setError(getErrorMessage(err, 'Could not load featured books.'));
+        setLoading(false);
+      }
+    };
+
+    loadFeatured();
+    return () => controller.abort();
+  }, []);
+
+  return (
+    <section id="featured" className="container-page pt-2 pb-20 sm:pb-24">
+      {/* Heading row: title on the left, "View full catalog" link on the right. */}
+      <RevealOnScroll className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <span className="eyebrow text-royal">
+            <span className="h-px w-6 bg-gold" aria-hidden="true" />
+            New on the Shelves
+          </span>
+          <h2 className="mt-3 font-display text-3xl font-bold text-ink sm:text-4xl">
+            Featured <em className="italic text-royal">Books</em>
+          </h2>
+        </div>
+        <Link
+          to="/resources"
+          className="inline-flex w-fit items-center gap-2 rounded-lg border border-royal/25 px-5 py-2.5 text-sm font-semibold text-royal transition-all duration-300 hover:-translate-y-0.5 hover:border-royal hover:bg-royal hover:text-on-royal"
+        >
+          View full catalog
+          <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+        </Link>
+      </RevealOnScroll>
+
+      <div className="mt-8">
+        {/* Loading: same 4-column grid with pulsing skeleton cards. */}
+        {loading && (
+          <div
+            className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4"
+            role="status"
+            aria-label="Loading featured books"
+          >
+            {Array.from({ length: FEATURED_LIMIT }).map((_, index) => (
+              <ResourceCardSkeleton key={index} />
+            ))}
+          </div>
+        )}
+
+        {/* Error: a clean note and a way forward to the catalog. */}
+        {!loading && error && (
+          <div className="rounded-2xl border border-royal/15 bg-card p-8 text-center shadow-soft">
+            <p className="alert-error mx-auto max-w-md rounded-xl px-4 py-3 text-sm">{error}</p>
+            <Link to="/resources" className="btn btn-primary mt-5">
+              Open the Catalog
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </div>
+        )}
+
+        {/* Empty database: friendly fallback instead of a blank gap. */}
+        {!loading && !error && books.length === 0 && (
+          <div className="rounded-2xl border border-royal/15 bg-card p-8 text-center shadow-soft">
+            <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-royal-tint text-royal">
+              <BookOpen className="h-6 w-6" aria-hidden="true" />
+            </span>
+            <h3 className="mt-4 font-display text-2xl font-bold text-ink">
+              New books are on their way
+            </h3>
+            <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted">
+              Our librarians are still stocking these shelves. Check the full catalog again soon
+              for new arrivals.
+            </p>
+            <Link to="/resources" className="btn btn-outline mt-5">
+              Visit the Catalog
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </div>
+        )}
+
+        {/* Success: staggered grid of real books. */}
+        {!loading && !error && books.length > 0 && (
+          <StaggerGroup className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4" stagger={0.08}>
+            {books.map((book) => (
+              <StaggerItem key={book._id} className="h-full">
+                <ResourceCard resource={book} />
+              </StaggerItem>
+            ))}
+          </StaggerGroup>
+        )}
+      </div>
+    </section>
+  );
+}
+
+/* ============================================================
    4. PROGRAMS (2 x 2 grid)
    Horizontal cards: a crisp thumbnail photo on the left, title and short
    description on the right. They stagger in as the grid scrolls into view.
@@ -541,13 +671,14 @@ function GoldBanner() {
   );
 }
 
-/* The page itself: simply stacks the five sections in order. */
+/* The page itself: simply stacks the sections in order. */
 export default function HomePage() {
   return (
     <>
       <Hero />
       <IntroCard />
       <NewsAndSlots />
+      <FeaturedBooks />
       <Programs />
       <GoldBanner />
     </>

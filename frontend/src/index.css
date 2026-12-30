@@ -56,6 +56,18 @@
   --t-forest: #1e5631;
   --t-forest-tint: #e6f2ea;
 
+  /* Success status (green badges and "loan submitted" alerts) */
+  --t-success-text: #1e5631;
+  --t-success-bg: #e6f2ea;
+  --t-success-border: #b7dcc3;
+
+  /* Loading skeleton blocks (soft purple-grey blocks that pulse) */
+  --t-skeleton: rgb(47 27 84 / 0.08);
+
+  /* Book cover fallback gradient: purple with a soft light pool */
+  --t-cover-bg: radial-gradient(circle at 30% 20%, rgb(255 255 255 / 0.22), transparent 55%),
+    linear-gradient(135deg, #4b2e83 0%, #2f1b54 100%);
+
   /* Heading font: editorial serif for the classic library feel */
   --t-font-display: "Playfair Display", Georgia, "Times New Roman", serif;
 
@@ -151,6 +163,18 @@
   /* Forest green */
   --t-forest: #1fa855;
   --t-forest-tint: rgb(31 168 85 / 0.16);
+
+  /* Success status: bright mint text on dark glass, high contrast */
+  --t-success-text: #5dff9f;
+  --t-success-bg: rgb(0 230 118 / 0.12);
+  --t-success-border: rgb(0 230 118 / 0.35);
+
+  /* Loading skeleton blocks (soft light blocks on dark glass) */
+  --t-skeleton: rgb(243 247 244 / 0.08);
+
+  /* Book cover fallback: dark glass with an emerald light pool */
+  --t-cover-bg: radial-gradient(circle at 30% 20%, rgb(0 230 118 / 0.3), transparent 55%),
+    linear-gradient(135deg, #0b140e 0%, #030805 100%);
 
   /* Heading font: modern geometric sans for the tech-forward look */
   --t-font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
@@ -435,6 +459,47 @@
     background-color: var(--t-danger-bg);
     border: 1px solid var(--t-danger-border);
     color: var(--t-danger-text);
+  }
+
+  /* Success banner (for example "Loan request submitted"). */
+  .alert-success {
+    background-color: var(--t-success-bg);
+    border: 1px solid var(--t-success-border);
+    color: var(--t-success-text);
+  }
+
+  /* Small rounded labels used on cards: category, availability, status. */
+  .pill {
+    @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold tracking-wide whitespace-nowrap;
+  }
+
+  /* Accent pill: purple on light purple in Wood, neon emerald on dark green in Emerald. */
+  .pill-accent {
+    background-color: var(--t-royal-tint);
+    color: var(--t-royal);
+  }
+
+  /* "X of Y available" pill. */
+  .pill-success {
+    background-color: var(--t-success-bg);
+    color: var(--t-success-text);
+  }
+
+  /* "Out of Stock" pill. */
+  .pill-danger {
+    background-color: var(--t-danger-bg);
+    color: var(--t-danger-text);
+  }
+
+  /* Loading placeholder block: a soft pulsing shape that follows the theme. */
+  .skeleton {
+    @apply animate-pulse;
+    background-color: var(--t-skeleton);
+  }
+
+  /* Decorative book cover (used when a book has no cover image URL). */
+  .book-cover {
+    background: var(--t-cover-bg);
   }
 
   /* Hero photo overlays. Defined here so the gradient colours can follow the theme. */
